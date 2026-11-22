@@ -1,0 +1,69 @@
+#upper-chart-container {
+  position: relative; /* Wichtig: Bezugspunkt für das Overlay */
+  width: 100%;        /* Oder deine feste Breite */
+  overflow: hidden;
+}
+
+#blackout-overlay {
+  display: none;      /* Standardmäßig ausgeblendet */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #000; /* Falls das Bild das Seitenverhältnis nicht exakt füllt */
+  z-index: 100;       /* Liegt sicher über der oberen Grafik */
+}
+
+#blackout-overlay img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;  /* Füllt den Bereich komplett ohne Verzerrung */
+  display: block;
+}
+
+#next-try-btn {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%); /* Zentriert den Button oben im Bild */
+  z-index: 101;                /* Liegt über dem Blackout-Bild */
+  padding: 10px 24px;
+  font-size: 16px;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #000;
+  background-color: #ffd700;   /* Passendes Warn-Gelb */
+  border: 2px solid #000;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+
+  /* Startet unsichtbar und blendet erst nach 0.8s (Ende des Flackerns) ein */
+  opacity: 0;
+  pointer-events: none;
+  animation: fade-in-btn 0.3s ease-out 0.8s forwards;
+}
+
+#next-try-btn:hover {
+  background-color: #ffea00;
+}
+
+
+/* Realistisches Flackern vor dem endgültigen Stromausfall */
+@keyframes power-flicker {
+  0%   { opacity: 0; }
+  10%  { opacity: 0.9; }
+  18%  { opacity: 0.1; }
+  28%  { opacity: 1; }
+  36%  { opacity: 0.2; }
+  45%  { opacity: 0.85; }
+  55%  { opacity: 0; }   /* Kurzes Wiederaufflackern des normalen Netzes */
+  70%  { opacity: 0.95; }
+  80%  { opacity: 0.3; }
+  100% { opacity: 1; }   /* Endgültiger Blackout */
+}
+
+.flicker-effect {
+  animation: power-flicker 0.8s steps(1, end) forwards;
+}

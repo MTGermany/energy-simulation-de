@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    /* Styling für die aufploppenden Infofenster */
+    .info-popup {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: #ffffff;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 25px 20px 20px 20px; /* Etwas mehr Platz oben für das X */
+      width: 300px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+      font-family: sans-serif;
+    }
+
+    /* Klasse zum Einblenden */
+    .info-popup.sichtbar {
+      display: block;
+    }
+
+    /* Styling für das Schließen-X oben rechts */
+    .close-btn {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      background: none;
+      border: none;
+      font-size: 20px;
+      line-height: 1;
+      color: #666;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Deine vorhandenen Info-Buttons mit data-target Verknüpfung -->
+  <button class="info-btn" data-target="popup1">Info 1</button>
+  <button class="info-btn" data-target="popup2">Info 2</button>
+
+  <!-- Infofenster 1 mit X -->
+  <div id="popup1" class="info-popup">
+    <button class="close-btn" aria-label="Schließen">&times;</button>
+    <h3>Information 1</h3>
+    <p>Das ist der Infotext für den <strong>ersten</strong> Button.</p>
+  </div>
+
+  <!-- Infofenster 2 mit X -->
+  <div id="popup2" class="info-popup">
+    <button class="close-btn" aria-label="Schließen">&times;</button>
+    <h3>Information 2</h3>
+    <p>Hier stehen die Details für den <strong>zweiten</strong> Button.</p>
+  </div>
+
+  <script>
+    const infoButtons = document.querySelectorAll('.info-btn');
+    const allPopups = document.querySelectorAll('.info-popup');
+    const closeButtons = document.querySelectorAll('.close-btn');
+
+    // Öffnen / Umschalten über die Info-Buttons
+    infoButtons.forEach(button => {
+      button.addEventListener('click', function(event) {
+        event.stopPropagation();
+        
+        // Passendes Popup über das data-target Attribut finden
+        const targetId = this.getAttribute('data-target');
+        const targetPopup = document.getElementById(targetId);
+        const isAlreadyOpen = targetPopup.classList.contains('sichtbar');
+
+       // Zuerst alle offenen Popups schließen
+       allPopups.forEach(popup => popup.classList.remove('sichtbar'));
+
+        // Falls das angeklickte Popup noch nicht offen war, jetzt öffnen
+        if (!isAlreadyOpen) {
+          targetPopup.classList.add('sichtbar');
+        }
+      });
+    });
+
+    // Schließen über das "X" im jeweiligen Popup
+    closeButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        this.closest('.info-popup').classList.remove('sichtbar');
+      });
+    });
+
+    // Klick irgendwo außerhalb schließt alle offenen Fenster
+    document.addEventListener('click', function(event) {
+      allPopups.forEach(popup => {
+        if (!popup.contains(event.target)) {
+          popup.classList.remove('sichtbar');
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

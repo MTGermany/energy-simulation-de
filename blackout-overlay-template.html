@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Energiesimulator – Blackout-Overlay Vorlage</title>
+  <style>
+    /* =====================================================================
+       1. GRUNDLAYOUT (NUR FÜR DIE DEMO-VORLAGE)
+       ===================================================================== */
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #121417;
+      color: #e0e0e0;
+      margin: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 960px;
+    }
+
+    /* =====================================================================
+       2. CONTAINER DER OBEREN SIMULATOR-GRAFIK
+       Wichtig: position: relative dient als Bezugspunkt für das Overlay
+       ===================================================================== */
+    #upper-chart-container {
+      position: relative;
+      width: 100%;
+      height: 360px; /* In deinem Simulator durch deine Grafik-Höhe bestimmt */
+      background-color: #1e2229;
+      border: 1px solid #333;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =====================================================================
+       3. DAS BLACKOUT-OVERLAY (ÜBERDECKT NUR DIE OBERE GRAFIK)
+       ===================================================================== */
+    #blackout-overlay {
+      display: none;         /* Standardmäßig ausgeblendet */
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000; /* Fallback, falls Seitenverhältnis abweicht */
+      z-index: 100;           /* Liegt sicher über der oberen Grafik */
+    }
+
+    #blackout-overlay img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;     /* Füllt den Container komplett ohne Verzerrung */
+      display: block;
+    }
+
+    /* =====================================================================
+       4. FLACKER-ANIMATION (0,8 SEKUNDEN SPANNUNGSSCHWANKUNGEN)
+       ===================================================================== */
+    @keyframes power-flicker {
+      0%   { opacity: 0; }
+      10%  { opacity: 0.9; }
+      18%  { opacity: 0.1; }
+      28%  { opacity: 1; }
+      36%  { opacity: 0.2; }
+      45%  { opacity: 0.85; }
+      55%  { opacity: 0; }    /* Kurzes Wiederaufflackern der normalen Grafik */
+      70%  { opacity: 0.95; }
+      80%  { opacity: 0.3; }
+      100% { opacity: 1; }    /* Endgültiger Blackout */
+    }
+
+    /* steps(1, end) erzeugt harte Schalt-Sprünge statt weicher Überblendungen */
+    .flicker-effect {
+      animation: power-flicker 0.8s steps(1, end) forwards;
+    }
+
+    /* =====================================================================
+       5. SCHALTFLÄCHE "NEXT TRY" (ERSCHEINT ERST NACH DEM FLACKERN)
+       ===================================================================== */
+    @keyframes fade-in-btn {
+      from {
+        opacity: 0;
+        pointer-events: none; /* Keine versehentlichen Klicks während des Flackerns */
+      }
+      to {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+
+    #next-try-btn {
+      position: absolute;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%); /* Zentriert oben im Bild (alternativ: right: 20px) */
+      z-index: 101;
+      padding: 10px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #000;
+      background-color: #ffd700;
+      border: 2px solid #000;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+
+      /* Startet unsichtbar und blendet nach 0.8s (exakt nach dem Flackern) ein */
+      opacity: 0;
+      pointer-events: none;
+      animation: fade-in-btn 0.3s ease-out 0.8s forwards;
+    }
+
+    #next-try-btn:hover {
+      background-color: #ffea00;
+    }
+
+    /* =====================================================================
+       6. UNTERE DETAILGRAFIK & KONTROLLPANEL (BLEIBEN IMMER SICHTBAR)
+       ===================================================================== */
+    #lower-detail-chart {
+      padding: 20px;
+      background-color: #1e2229;
+      border: 1px solid #333;
+    }
+
+    #control-panel {
+      padding: 16px 20px;
+      background-color: #252a34;
+      border: 1px solid #444;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. OBERER GRAFIK-BEREICH (WIRD BEI BLACKOUT ÜBERDECKT) -->
+  <div id="upper-chart-container">
+    <!-- Platzhalter für deine obere Hauptgrafik (Canvas / SVG) -->
+    <div id="power-grid-chart">[ Obere Hauptgrafik: Netzlast &amp; Erzeugung ]</div>
+
+    <!-- Das Blackout-Overlay (liegt exakt über #upper-chart-container) -->
+    <div id="blackout-overlay">
+      <button id="next-try-btn" type="button">Next Try</button>
+      <!-- Hier den Pfad zu deinem KI-generierten Europakarten-Bild eintragen -->
+      <img src="blackout-europakarte.jpg" alt="BLACKOUT in Deutschland">
+    </div>
+  </div>
+
+  <!-- 2. UNTERE DETAILGRAFIK (BLEIBT AUCH IM BLACKOUT-FALL SICHTBAR) -->
+  <div id="lower-detail-chart">
+    [ Untere Detailgrafik: Verlauf der letzten Tage und Stunden – bleibt sichtbar ]
+  </div>
+
+  <!-- 3. KONTROLLPANEL (SLIDER / CHOICE-BOXEN) -->
+  <div id="control-panel">
+    <label for="power-slider">
+      Gesicherte Kraftwerksleistung (GW): <strong id="slider-val">60</strong> GW
+    </label>
+    <!-- 'change'-Event feuert erst beim Loslassen der Maustaste (mouseup) -->
+    <input type="range" id="power-slider" min="20" max="80" value="60">
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. GLOBALE STATUSVARIABLEN & DOM-REFERENZEN
+       ===================================================================== */
+    let blackoutHappened = false;
+    let audioCtx = null; // Wird einmalig erzeugt und wiederverwendet
+
+    const blackoutOverlay = document.getElementById('blackout-overlay');
+    const nextTryBtn = document.getElementById('next-try-btn');
+    const powerSlider = document.getElementById('power-slider');
+    const sliderValLabel = document.getElementById('slider-val');
+
+    /* =====================================================================
+       2. AUDIO-SYNTHESE (WEB AUDIO API – OHNE EXTERNE SOUND-DATEIEN)
+       Dauer: exakt 0,8s synchron zur CSS-Flacker-Animation
+       ===================================================================== */
+    function playBlackoutSound() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      // AudioContext nur einmal erstellen (schont Browser-Ressourcen)
+      if (!audioCtx) {
+        audioCtx = new AudioCtx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const now = audioCtx.currentTime;
+      const duration = 0.8;
+
+      // A) 50-Hz-Netzbrummen, das in der Frequenz absackt (Netz-Zusammenbruch)
+      const humOsc = audioCtx.createOscillator();
+      const humGain = audioCtx.createGain();
+      humOsc.type = 'sawtooth';
+      humOsc.frequency.setValueAtTime(50, now);
+      humOsc.frequency.linearRampToValueAtTime(53, now + 0.25);
+      humOsc.frequency.exponentialRampToValueAtTime(18, now + duration);
+
+      const humFilter = audioCtx.createBiquadFilter();
+      humFilter.type = 'lowpass';
+      humFilter.frequency.setValueAtTime(180, now);
+
+      humGain.gain.setValueAtTime(0.25, now);
+      humGain.gain.setValueAtTime(0.05, now + 0.35);
+      humGain.gain.setValueAtTime(0.22, now + 0.55);
+      humGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      humOsc.connect(humFilter);
+      humFilter.connect(humGain);
+      humGain.connect(audioCtx.destination);
+      humOsc.start(now);
+      humOsc.stop(now + duration);
+
+      // B) Elektrisches Knistern während der 0,8s Flackerphase
+      const bufferSize = audioCtx.sampleRate * duration;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() > 0.97 ? (Math.random() * 2 - 1) : 0;
+      }
+
+      const crackle = audioCtx.createBufferSource();
+      crackle.buffer = noiseBuffer;
+      const crackleGain = audioCtx.createGain();
+      crackleGain.gain.setValueAtTime(0.3, now);
+      crackle.connect(crackleGain);
+      crackleGain.connect(audioCtx.destination);
+      crackle.start(now);
+
+      // C) Schweres Leistungsschalter-Klacken bei exakt 0,8s (endgültige Trennung)
+      const clunkTime = now + duration;
+      const clunkOsc = audioCtx.createOscillator();
+      const clunkGain = audioCtx.createGain();
+      clunkOsc.type = 'triangle';
+      clunkOsc.frequency.setValueAtTime(110, clunkTime);
+      clunkOsc.frequency.exponentialRampToValueAtTime(30, clunkTime + 0.12);
+
+      clunkGain.gain.setValueAtTime(0.5, clunkTime);
+      clunkGain.gain.exponentialRampToValueAtTime(0.001, clunkTime + 0.14);
+
+      clunkOsc.connect(clunkGain);
+      clunkGain.connect(audioCtx.destination);
+      clunkOsc.start(clunkTime);
+      clunkOsc.stop(clunkTime + 0.15);
+    }
+
+    /* =====================================================================
+       3. ZENTRALE STEUERUNGSFUNKTIONEN FÜR DAS OVERLAY
+       ===================================================================== */
+    // Wird am Ende bzw. beim Abbruch der 8760h-Schleife aufgerufen
+    function checkSimulationState() {
+      if (blackoutHappened && blackoutOverlay.style.display !== 'block') {
+        blackoutOverlay.style.display = 'block';
+        blackoutOverlay.classList.add('flicker-effect');
+        playBlackoutSound();
+      }
+    }
+
+    // Räumt das Overlay sauber weg (für "Next Try" UND für neue Slider-Aktionen)
+    function hideBlackoutOverlay() {
+      blackoutHappened = false;
+      blackoutOverlay.style.display = 'none';
+      blackoutOverlay.classList.remove('flicker-effect');
+    }
+
+    /* =====================================================================
+       4. SIMULATIONS-LOGIK & EVENT-HANDLER (PLATZHALTER FÜR DEINEN CODE)
+       ===================================================================== */
+    function runSimulation() {
+      // 1. Eventuelles altes Blackout-Bild sofort entfernen
+      hideBlackoutOverlay();
+
+      // 2. Hier läuft deine 8760h-Schleife (hier als Demo-Schwellenwert < 40 GW)
+      const currentPower = Number(powerSlider.value);
+      for (let hour = 0; hour < 8760; hour++) {
+        if (currentPower < 40) {
+          blackoutHappened = true;
+          break; // Simulation bricht beim Blackout sofort ab
+        }
+      }
+
+      // 3. Ergebnis prüfen und ggf. Blackout auslösen
+      checkSimulationState();
+    }
+
+    // Klick auf "Next Try" im Blackout-Bild
+    nextTryBtn.addEventListener('click', () => {
+      hideBlackoutOverlay();
+      // Optional: Hier Standardwerte ("Deutschland 2025") wiederherstellen
+      // resetSimulation();
+    });
+
+    // Slider-Interaktion (startet Simulation beim Loslassen der Maustaste)
+    powerSlider.addEventListener('input', () => {
+      sliderValLabel.textContent = powerSlider.value;
+    });
+
+    powerSlider.addEventListener('change', () => {
+      runSimulation();
+    });
+
+    // Initialer Start beim Laden der Seite ("Deutschland 2025" -> kein Blackout)
+    window.addEventListener('DOMContentLoaded', () => {
+      runSimulation();
+    });
+  </script>
+</body>
+</html>

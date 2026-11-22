@@ -1,0 +1,37 @@
+Prompt: High-altitude satellite view of Europe at night. All European countries are brightly illuminated with dense golden city lights and glowing road networks, EXCEPT Germany, which is in a complete power blackout and totally dark, only recognizable by the sharp outline of the surrounding lit countries. Slanted across the center of the image in bold, glowing yellow industrial letters is the text "BLACKOUT" next to a yellow high-voltage lightning symbol inside a red-and-yellow crossed-out prohibition circle. Photorealistic, dramatic contrast, 16:9.
+
+
+Text & Symbole: Falls die KI das durchgestrichene Hochspannungssymbol oder die Schrift nicht exakt wie gewünscht platziert, lasse diesen Teil im Prompt weg und füge Schrift sowie Symbol anschließend einfach mit einem Grafikprogramm (wie Canva oder Photoshop) selbst hinzu.
+
+Sind diese KI-Bildgeneratoren frei benutzbar? Wie lautet der Link zu ihnen?
+AI Mode reply for Sind diese KI-Bildgeneratoren frei benutzbar? Wie lautet der Link zu ihnen?
+Nein, nicht alle sind kostenlos – aber mit Adobe Firefly und dem Microsoft Bing Image Creator (DALL-E 3) kannst du sofort gratis starten. Midjourney hingegen ist kostenpflichtig und bietet aktuell keinen kostenlosen Tarif an. ￼
+￼
+
+Für dein konkretes Bild mit der Schrift „BLACKOUT“ empfehle ich dir zusätzlich Ideogram, da dieses Tool Texte in Bildern besonders zuverlässig darstellt. ￼
+￼
+
+Hier ist die Übersicht mit den direkten Links und Konditionen:
+
+
+KI-Bildgenerator	Kostenlos nutzbar?	Konto nötig?	Direkter Link
+
+Adobe Firefly	Ja, mit täglichen Gratis-Generierungen	Ja (kostenloses Adobe-Konto)	Adobe Firefly
+
+Bing Image Creator (DALL-E)	Ja, gratis über ein einheitliches KI-Credits-System	Ja (kostenloses Microsoft-Konto)	Bing Image Creator
+
+Ideogram (Tipp für Text)	Ja, 30 kostenlose Credits pro Woche	Ja (Google-, Apple- oder Microsoft-Login)	Ideogram
+
+Midjourney	Nein, Abo ab ca. 10 US-Dollar/Monat erforderlich	Ja	Midjourney
+
+
+Kurzer Praxis-Tipp für dein Bild:
+Starte am besten mit Ideogram oder Adobe Firefly im Browser, füge den englischen Prompt ein und stelle das Seitenverhältnis auf 16:9.
+Bei den kostenlosen Tarifen von Ideogram sind erstellte Bilder für andere Nutzer öffentlich einsehbar – für ein allgemeines Grafik-Motiv wie eine Europakarte ist das aber problemlos.
+
+
+Da du das Bild nur einmalig für deinen Energiesimulator generierst und herunterlädst, reichen diese kostenlosen Kontingente völlig aus.
+KI-Bildgenerator	Kostenloses Limit	Wie viele Bilder entstehen daraus?	Besonderheiten
+Bing Image Creator	15 schnelle Durchgänge/Tag (danach langsamer, bis max. 200 Prompts/24 Std.)	Bis zu 4 Bildvorschläge pro Durchgang	Auflösung standardmäßig 1024×1024 Pixel (für UI/Simulatoren ideal)
+Ideogram	30 Credits/Woche (Reset jeden Samstag)	Je nach Qualitätsstufe 3 bis 10 Generierungen pro Woche	Kostenloser Download als JPEG; beste Text-Qualität
+Adobe Firefly	Begrenztes Tageskontingent (wird täglich zurückgesetzt)	Wenige tägliche Generierungen (genaue Zahl nicht öffentlich)	Sehr gute Kontrolle über Stil und Seitenverhältnis
